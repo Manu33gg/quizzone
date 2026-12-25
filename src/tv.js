@@ -317,7 +317,8 @@ function rivela(q) {
     B.innerHTML = `<p>La risposta è</p><p class="gius">${numero(q, q.n)} ${q.unita === 'anno' ? '' : esc(q.unita)}</p><div class="scala"><b style="left:0">${numero(q, q.min)}</b><b style="left:100%">${numero(q, q.max)}</b><i class="qui disco" style="left:${pc(q.n)}%"></i>${S.ord.filter(p => S.g[p].r).map((p, i) => `<span style="position:absolute;left:${pc(S.g[p].r.v)}%">${av(S.g[p], i % 2 ? 'b' : '')}</span>`).join('')}</div>`;
   } else tutti('#opz .op').forEach((e, i) => {
     e.className = e.className.replace(/ ?(ok|ko)/g, '') + (i === q.g ? ' ok' : ' ko');
-    const c = S.ord.filter(p => S.g[p].r && S.g[p].r.v === i), max = q.o[i].length > 14 ? 4 : 7;
+    const c = S.ord.filter(p => S.g[p].r && S.g[p].r.v === i), l = q.o[i].length, max = q.tipo === 'vf' ? 6 : l > 20 ? 1 : l > 13 ? 2 : l > 8 ? 4 : 6, n = Math.min(max, c.length);
+    e.querySelector('.tx').style.right = c.length ? .3 + n * .5 + (c.length > max ? .55 : 0) + 'rem' : '';
     e.querySelector('.chi').innerHTML = c.slice(0, max).map(p => av(S.g[p])).join('') + (c.length > max ? `<b>+${c.length - max}</b>` : '');
   });
   $('#spiega p').textContent = q.e; $('#spiega small').textContent = q.img.t === 'wiki' ? 'Foto: ' + (q.img.c || 'Wikimedia Commons') : '';

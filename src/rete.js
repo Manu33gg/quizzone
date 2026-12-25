@@ -2,11 +2,10 @@
 // se uno è lento o spento arriva dagli altri, e i doppioni si scartano.
 const enc = new TextEncoder(), dec = new TextDecoder();
 const casa = /^(127\.|localhost)/.test(location.hostname) && !/[?&]vero/.test(location.search);
-const POSTINI = casa ? ['ws://127.0.0.1:9001'] : [
-  'wss://broker.emqx.io:8084/mqtt',
-  'wss://broker.hivemq.com:8884/mqtt',
-  'wss://mqtt.eclipseprojects.io:443/mqtt',
-  'wss://test.mosquitto.org:8081/mqtt',
+const POSTINI = casa ? [['ws://127.0.0.1:9001']] : [ // indirizzo, nome, parola d'ordine (pubblici, dati da chi li offre)
+  ['wss://broker.hivemq.com:8884/mqtt'],
+  ['wss://broker.emqx.io:8084/mqtt'],
+  ['wss://public.cloud.shiftr.io', 'public', 'public'],
 ];
 
 export function caso(n, a = 'abcdefghijkmnpqrstuvwxyz23456789') {
@@ -42,9 +41,9 @@ export function rete(ascolta, arriva, cambia) {
       const era = c.ok; c.ok = false; c.ws = null; if (era) avvisa();
       c.ri = setTimeout(() => apri(k), Math.min(9000, 600 * Math.pow(1.7, c.prove++)) + Math.random() * 400);
     };
-    try { ws = new WebSocket(POSTINI[k], 'mqtt'); } catch (e) { return; }
+    try { ws = new WebSocket(POSTINI[k][0], 'mqtt'); } catch (e) { return; }
     c.ws = ws; ws.binaryType = 'arraybuffer';
-    ws.onopen = () => ws.send(pacco(0x10, testo('MQTT'), [4, 2, 0, 60], testo('qz' + caso(16))));
+    ws.onopen = () => { const [, u, p] = POSTINI[k]; ws.send(pacco(0x10, testo('MQTT'), [4, u ? 0xC2 : 2, 0, 60], testo('qz' + caso(16)), ...(u ? [testo(u), testo(p)] : []))); };
     ws.onclose = cade;
     ws.onerror = () => { try { ws.close(); } catch (e) {} };
     setTimeout(() => { if (c.ws === ws && !c.ok) { try { ws.close(); } catch (e) {} cade(); } }, 9000);
