@@ -48,9 +48,10 @@ button:focus,a:focus{outline:.06rem solid #fff;outline-offset:.05rem}
 #consiglio{position:absolute;left:6.25rem;bottom:.62rem;width:5.2rem;color:#ffe3dc;font-size:.26rem}
 #via{position:absolute;right:.5rem;bottom:.6rem;width:3.7rem;height:1.05rem;font-size:.5rem}
 /* gioco */
+.pronti #lampo,.domanda #lampo{display:none}
 #testata{position:absolute;left:.5rem;right:.5rem;top:.28rem;height:.6rem;line-height:.6rem;color:#fff;font-weight:700;font-size:.32rem}
 #cat img{width:.56rem;height:.56rem;vertical-align:middle;margin-right:.08rem}#num{margin-left:.35rem;color:#cfe8dc}#cod{position:absolute;right:0;color:#cfe8dc}
-#doppia{margin-left:.35rem;background:var(--sole);color:var(--ink);border-radius:.12rem;padding:.06rem .16rem}
+#doppia,#lampo{margin-left:.35rem;background:var(--sole);color:var(--ink);border-radius:.12rem;padding:.06rem .16rem}
 #testo{position:absolute;left:.5rem;top:1rem;width:15rem;height:1.45rem;background:var(--carta);border-radius:.24rem;box-shadow:0 .1rem 0 rgba(0,30,18,.55);display:flex;align-items:center;justify-content:center;animation:su .4s both}
 #testo p{text-wrap:balance;padding:0 .4rem;text-align:center;font-weight:700;font-size:.54rem;line-height:1.14}#testo.m p{font-size:.46rem}#testo.l p{font-size:.4rem}
 #annuncio{position:absolute;left:0;right:0;top:3rem;text-align:center;color:#fff}

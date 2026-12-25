@@ -66,14 +66,16 @@ function codice() {
     $('form').onsubmit = ev => { ev.preventDefault(); const c = $('#cod').value.toUpperCase().replace(/[^A-Z]/g, ''); if (c.length === 4) collega(c); else $('#cod').focus(); };
   });
 }
-function iscriviti() {
-  const sq = st && st.cfg.sq, cosa = !st ? (Date.now() - cerca > 9000 ? 'no' : 'cerco') : 'ok';
-  metti('nome' + sq + (cosa === 'no' ? 'no' : ''), `<h1>Quizzone</h1><form class="carta"><label for="nome">Come ti chiami?</label><input id="nome" type="text" maxlength="14" autocomplete="off" enterkeyhint="done" value="${esc(io.n)}" placeholder="Il tuo nome"><div class="lab" style="margin-top:16px">La tua faccia</div><div class="facce">${AVATAR.map(f => `<button type="button" data-f="${f}"${f === io.a ? ' class="si"' : ''} aria-label="Scegli questa faccia">${im(f)}</button>`).join('')}</div>${sq ? `<div class="lab">La tua squadra</div><div class="due">${[1, 2].map(s => `<button type="button" data-s="${s}"${io.s === s ? ' class="si"' : ''}>${SQUADRE[s]}</button>`).join('')}</div>` : ''}<button class="oro">Entra</button></form><p class="nota">${uscito ? 'Eri uscito dalla partita: puoi rientrare.' : cosa === 'no' ? `Non trovo la partita ${esc(stanza)}. La TV è accesa sul gioco?` : 'Partita ' + esc(stanza)}</p>`, '', () => {
-    $('.facce').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; io.a = b.dataset.f; document.querySelectorAll('.facce button').forEach(x => { x.className = x === b ? 'si' : ''; }); };
-    if ($('.due')) $('.due').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; io.s = +b.dataset.s; document.querySelectorAll('.due button').forEach(x => { x.className = x === b ? 'si' : ''; }); };
+function iscriviti() { // il modulo si disegna una volta sola: ridisegnarlo mentre uno scrive chiuderebbe la tastiera
+  metti('nome', `<h1>Quizzone</h1><form class="carta"><label for="nome">Come ti chiami?</label><input id="nome" type="text" maxlength="14" autocomplete="off" enterkeyhint="done" value="${esc(io.n)}" placeholder="Il tuo nome"><div class="lab" style="margin-top:16px">La tua faccia</div><div class="facce">${AVATAR.map(f => `<button type="button" data-f="${f}"${f === io.a ? ' class="si"' : ''} aria-label="Scegli questa faccia">${im(f)}</button>`).join('')}</div><div id="sq"></div><button class="oro">Entra</button></form><p class="nota" id="dice" role="status"></p>`, '', () => {
+    const scelta = (dove, fai) => { $(dove).onclick = ev => { const b = ev.target.closest('button'); if (!b) return; fai(b.dataset); $(dove).querySelectorAll('button').forEach(x => { x.className = x === b ? 'si' : ''; }); }; };
+    scelta('.facce', d => { io.a = d.f; }); scelta('#sq', d => { io.s = +d.s; });
     $('#nome').oninput = ev => { io.n = ev.target.value; };
-    $('form').onsubmit = ev => { ev.preventDefault(); const n = $('#nome').value.replace(/\s+/g, ' ').trim(); if (!n) return $('#nome').focus(); io.n = n; if (sq && !io.s) io.s = 0; salva(); voglio = true; prima = Date.now(); uscito = false; if (document.activeElement) document.activeElement.blur(); entra(1); sveglio(); disegna(); };
+    $('form').onsubmit = ev => { ev.preventDefault(); const n = $('#nome').value.replace(/\s+/g, ' ').trim(); if (!n) return $('#nome').focus(); io.n = n; salva(); voglio = true; prima = Date.now(); uscito = false; if (document.activeElement) document.activeElement.blur(); entra(1); sveglio(); disegna(); };
   });
+  const Q = $('#sq'), sq = st && st.cfg.sq ? '1' : '0';
+  if (Q.dataset.v !== sq) { Q.dataset.v = sq; Q.innerHTML = sq === '1' ? `<div class="lab">La tua squadra</div><div class="due">${[1, 2].map(s => `<button type="button" data-s="${s}"${io.s === s ? ' class="si"' : ''}>${SQUADRE[s]}</button>`).join('')}</div>` : ''; }
+  $('#dice').textContent = uscito ? 'Eri uscito dalla partita: puoi rientrare.' : !st && Date.now() - cerca > 9000 ? `Non trovo la partita ${stanza}. La TV è accesa sul gioco?` : 'Partita ' + stanza;
 }
 const RIGHE = [['n', 'Domande', [[10, '10'], [20, '20'], [30, '30']]], ['t', 'Secondi', [[15, '15'], [20, '20'], [30, '30']]], ['sq', 'Squadre', [[0, 'No'], [1, 'Cugini e zii']]], ['mus', 'Musica', [[1, 'Natale'], [2, 'Festa'], [0, 'No']]]];
 function sala(g) {
@@ -99,7 +101,7 @@ const val = (q, n) => q.unita === 'anno' ? String(n) : num(n);
 function posto(g) { const o = st.p.slice().sort((a, b) => b[4] - a[4]), i = o.findIndex(x => x[4] === g[4]), su = o[i - 1]; return !g[4] ? 'Ti rifai alla prossima' : i <= 0 ? 'Sei in testa!' : `Sei ${i + 1}º, a ${num(su[4] - g[4])} punti da ${esc(su[1])}`; }
 function esito(g) {
   const q = st.q, si = g[7] === 1, no = g[7] === -1, giusta = q.tp === 'stima' ? val(q, q.g) + (q.unita === 'anno' ? '' : ' ' + esc(q.unita)) : esc(q.o[q.g]);
-  metti('e' + st.h + st.k, `${cima(g)}<div class="mid"><div class="disco pop">${si ? IC.si : IC.no}</div><h2 class="gr">${si ? (g[8] > 2 ? g[8] + ' di fila!' : 'Giusta!') : no ? 'Tempo scaduto' : g[6] ? 'Ci sei andato vicino' : 'Sbagliata'}</h2>${g[6] ? `<p class="gr slab" style="color:var(--sole)">+${num(g[6])}</p>` : ''}${si && q.tp !== 'stima' ? '' : `<p>La risposta è <b>${giusta}</b></p>`}<p class="pic">${posto(g)}</p></div>`, si ? 'ok' : 'ko', () => trema(si ? [40, 60, 40] : 180));
+  metti('e' + st.h + st.k, `${cima(g)}<div class="mid"><div class="disco pop">${si ? IC.si : IC.no}</div><h2 class="gr">${si ? (g[8] > 2 ? g[8] + ' di fila!' : 'Giusta!') : no ? 'Tempo scaduto' : g[6] ? 'Ci sei andato vicino' : 'Sbagliata'}</h2>${g[6] ? `<p class="gr slab" style="color:var(--sole)">+${num(g[6])}</p>` : ''}${g[9] ? `<p><b>${q.tp === 'stima' ? ['', 'Il più vicino', 'Vicinissimo, secondo', 'Vicinissimo, terzo'][g[9]] : ['', 'Il più veloce di tutti', 'Secondo più veloce', 'Terzo più veloce'][g[9]]}: +${[0, 300, 200, 100][g[9]] * (q.x2 ? 2 : 1)}</b></p>` : ''}${si && q.tp !== 'stima' ? '' : `<p>La risposta è <b>${giusta}</b></p>`}<p class="pic">${posto(g)}</p></div>`, si ? 'ok' : 'ko', () => trema(si ? [40, 60, 40] : 180));
 }
 function fineGioco(g) {
   if (!st.fin) return metti('aspetta', `<div class="mid"><div class="viso pop">${im(g[2])}</div><h2 class="gr">Guarda la TV!</h2><p class="pic">Sta arrivando il podio.</p>${reaz()}</div>`);

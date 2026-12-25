@@ -113,7 +113,7 @@ function stato() {
     if (S.fase !== 'pronti') { o.q.d = q.d; o.q.o = q.o; if (q.tipo === 'stima') { o.q.min = q.min; o.q.max = q.max; o.q.passo = q.passo; o.q.unita = q.unita; } }
     if (S.fase === 'svela') { o.q.g = q.tipo === 'stima' ? q.n : q.g; o.q.e = q.e; }
   }
-  o.p = S.ord.map(p => { const g = S.g[p]; return [p, g.n, g.a, g.s, g.p, g.r ? 1 : 0, g.dp, g.es, g.serie]; });
+  o.p = S.ord.map(p => { const g = S.g[p]; return [p, g.n, g.a, g.s, g.p, g.r ? 1 : 0, g.dp, g.es, g.serie, g.pos || 0]; });
   if (S.fase === 'podio') o.fin = S.passo >= 4 ? 1 : 0;
   return o;
 }
@@ -173,24 +173,29 @@ async function comincia() {
 function prossima() {
   S.k++; const q = dq(); segnaUsata(S.dom[S.k].id);
   prepara(S.k); prepara(S.k + 1);
-  S.ord.forEach(p => { Object.assign(S.g[p], { r: null, dp: 0, es: -1, prima: S.g[p].p }); });
+  S.ord.forEach(p => { Object.assign(S.g[p], { r: null, dp: 0, es: -1, pos: 0, prima: S.g[p].p }); });
   musica(''); if (S.k) suona('via', .55);
   fase('pronti', T(2300 + Math.min(3600, q.d.length * 42))); leggi(q.d);
 }
 let conto = null, conto2 = 0;
+const PREMI = [300, 200, 100];
 function domanda() { const q = dq(); conto2 = 0; fase('domanda', T((S.cfg.t + (q.tipo === 'stima' ? 8 : 0)) * 1000)); if (S.cfg.mus) musica('domanda' + (1 + S.k % 3), .62); }
 function svela() {
   const q = dq(), x2 = S.k === S.dom.length - 1 ? 2 : 1, scaduto = Date.now() >= S.inizio + S.dur - 50;
   let giuste = 0, quanti = 0, vicino = Infinity;
   if (q.tipo === 'stima') S.ord.forEach(p => { const r = S.g[p].r; if (r) vicino = Math.min(vicino, Math.abs(r.v - q.n)); });
-  S.ord.forEach(p => {
-    const g = S.g[p], r = g.r; g.dp = 0; g.es = r ? 0 : -1; if (!r) { g.serie = 0; return; }
-    quanti++;
+  S.ord.forEach(p => { // prima la risposta: giusta vale da 400 a 1.000 punti, a seconda della velocità
+    const g = S.g[p], r = g.r; g.dp = g.pos = 0; g.es = r ? 0 : -1; if (!r) return;
+    const rapido = 1 - r.ms / S.dur; quanti++;
     if (q.tipo === 'stima') {
-      const e = Math.abs(r.v - q.n) / (q.max - q.min), il = Math.abs(r.v - q.n) === vicino;
-      g.dp = Math.round(1000 * Math.max(0, 1 - e / .22)) + (il ? 200 : 0); g.es = il || e <= .04 ? 1 : 0; r.il = il;
-    } else if (r.v === q.g) { g.dp = Math.round(1000 - 500 * r.ms / S.dur); g.es = 1; }
-    if (g.es) { giuste++; g.serie++; g.ok++; g.ms += r.ms; g.best = Math.max(g.best, g.serie); g.dp += Math.min(5, g.serie - 1) * 50; } else g.serie = 0;
+      const e = Math.abs(r.v - q.n) / (q.max - q.min); r.il = Math.abs(r.v - q.n) === vicino;
+      g.dp = Math.round(800 * Math.max(0, 1 - e / .22)); if (g.dp) g.dp += Math.round(200 * rapido); g.es = r.il || e <= .04 ? 1 : 0;
+    } else if (r.v === q.g) { g.dp = Math.round(400 + 600 * rapido); g.es = 1; }
+  });
+  // poi il premio ai tre più svelti tra chi ha indovinato (nelle stime tra chi è andato più vicino)
+  S.ord.filter(p => { const g = S.g[p]; return g.r && (q.tipo === 'stima' ? g.r.il : g.es === 1); }).sort((a, b) => S.g[a].r.ms - S.g[b].r.ms).slice(0, 3).forEach((p, k) => { S.g[p].pos = k + 1; S.g[p].dp += PREMI[k]; });
+  S.ord.forEach(p => {
+    const g = S.g[p]; if (g.es !== 1) { g.serie = 0; } else { giuste++; g.serie++; g.ok++; g.ms += g.r.ms; g.best = Math.max(g.best, g.serie); g.dp += Math.min(5, g.serie - 1) * 50; }
     g.dp *= x2; g.p += g.dp;
   });
   if (conto) { try { conto.stop(); } catch (e) {} conto = null; }
@@ -292,7 +297,7 @@ function rGioco() {
   G.className = f + ' ' + q.tipo;
   $('#cat').innerHTML = im(CAT[q.cat].e) + CAT[q.cat].n; $('#num').textContent = `Domanda ${S.k + 1} di ${S.dom.length}`; $('#doppia').hidden = S.k !== S.dom.length - 1; $('#cod').textContent = 'Codice ' + S.stanza;
   if (vista !== qui) { vista = qui; $('#figura').innerHTML = $('#opz').innerHTML = ''; T1.innerHTML = '<p></p>'; T1.firstChild.textContent = q.d; T1.className = q.d.length > 88 ? 'l' : q.d.length > 58 ? 'm' : ''; $('#risposti span').innerHTML = ''; $('#risposti').dataset.n = ''; }
-  if (f === 'pronti') { $('#annuncio').innerHTML = `${im(CAT[q.cat].e)}<h2>${CAT[q.cat].n}</h2><p>${S.k === S.dom.length - 1 ? 'Ultima domanda, vale doppio!' : q.tipo === 'stima' ? 'Chi ci va più vicino?' : q.img.t === 'zoom' || q.img.t === 'ombra' ? 'Occhio alla figura' : 'Domanda ' + (S.k + 1)}</p>`; return; }
+  if (f === 'pronti') { $('#annuncio').innerHTML = `${im(CAT[q.cat].e)}<h2>${CAT[q.cat].n}</h2><p>${S.k === S.dom.length - 1 ? 'Ultima domanda, vale doppio!' : S.k === 0 ? 'Chi risponde prima prende più punti!' : q.tipo === 'stima' ? 'Chi ci va più vicino?' : q.img.t === 'zoom' || q.img.t === 'ombra' ? 'Occhio alla figura' : 'Domanda ' + (S.k + 1)}</p>`; return; }
   if (!$('#opz').children.length) {
     $('#figura').innerHTML = figura(q); sgn = 0; sgr = null;
     if (q.img.t === 'zoom') { sgr = new Image(); sgr.onload = () => sgrana(S.fase === 'svela' ? 1 : (Date.now() - S.inizio) / S.dur); sgr.src = `img/e/${q.img.f[0]}.webp`; }
@@ -321,6 +326,8 @@ function rivela(q) {
     e.querySelector('.tx').style.right = c.length ? .3 + n * .5 + (c.length > max ? .55 : 0) + 'rem' : '';
     e.querySelector('.chi').innerHTML = c.slice(0, max).map(p => av(S.g[p])).join('') + (c.length > max ? `<b>+${c.length - max}</b>` : '');
   });
+  const f = S.ord.filter(p => S.g[p].pos === 1)[0], L = $('#lampo'); L.hidden = !f || S.ord.length < 2;
+  if (f) L.textContent = `${q.tipo === 'stima' ? 'Più vicino' : 'Più veloce'}: ${S.g[f].n}${q.tipo === 'stima' ? '' : ', ' + (S.g[f].r.ms * veloce / 1000).toFixed(1).replace('.', ',') + ' s'}, +${PREMI[0] * (S.k === S.dom.length - 1 ? 2 : 1)}`;
   $('#spiega p').textContent = q.e; $('#spiega small').textContent = q.img.t === 'wiki' ? 'Foto: ' + (q.img.c || 'Wikimedia Commons') : '';
 }
 const ordine = campo => S.ord.slice().sort((a, b) => (S.g[b][campo] || 0) - (S.g[a][campo] || 0) || S.g[b].ok - S.g[a].ok || S.g[a].da - S.g[b].da);

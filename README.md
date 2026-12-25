@@ -8,6 +8,8 @@ Quiz di famiglia per TV e telefoni: la TV mostra le domande e suona, ogni telefo
 2. Ognuno inquadra il QR con la fotocamera, sceglie nome e faccia.
 3. Il primo che entra è il capitano: dal suo telefono sceglie quante domande, il tempo, le squadre e fa partire la partita.
 
+Una risposta giusta vale da 1.000 a 400 punti, meno man mano che passa il tempo. I primi tre che indovinano prendono anche 300, 200 e 100 punti, chi ne azzecca di fila ha un premio in più e l'ultima domanda vale doppio.
+
 Più di 700 domande: a scelta, vero o falso, stime, rebus di emoji, figure da indovinare, bandiere, sagome di Paesi e regioni, foto. Fino a 40 giocatori.
 
 ## Come funziona
