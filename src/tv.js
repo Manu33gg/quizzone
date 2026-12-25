@@ -225,7 +225,7 @@ setInterval(() => {
   const r = S.fine - Date.now();
   if (S.fase === 'domanda') {
     orologio(r);
-    if (r < T(5000) && !conto2) { conto2 = 1; conto = suona('ultimi', .7); }
+    if (r < T(5000) && !conto2) { conto2 = 1; conto = suona('ultimi', 1); if (A.m) { const t = A.ctx.currentTime; A.m.g.gain.setValueAtTime(A.m.g.gain.value, t); A.m.g.gain.linearRampToValueAtTime(.36, t + .4); } }
     if (r < -T(450)) svela();
   } else if (r <= 0) avanti();
 }, 100);

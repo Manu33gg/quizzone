@@ -22,4 +22,4 @@ Non c'è un server da tenere acceso: la pagina sta su GitHub Pages, la TV fa da 
 
 ## Crediti
 
-Emoji 3D: Fluent Emoji di Microsoft (MIT). Bandiere: flag-icons (MIT). Mappe: Natural Earth e SVG Maps (CC BY 4.0). Strumenti musicali: FluidR3 GM (MIT); musiche originali o tradizionali di pubblico dominio. QR: qrcode-generator (MIT). Caratteri: Alfa Slab One e Rubik (OFL). Le foto vengono da Wikimedia Commons, con autore e licenza indicati sotto ogni risposta.
+Emoji 3D: Fluent Emoji di Microsoft (MIT). Bandiere: flag-icons (MIT). Mappe: Natural Earth e SVG Maps (CC BY 4.0). Strumenti musicali: campioni FluidR3 GM (CC BY 3.0), presi da midi-js-soundfonts; musiche originali o tradizionali di pubblico dominio. QR: qrcode-generator (MIT). Caratteri: Alfa Slab One e Rubik (OFL). Le foto vengono da Wikimedia Commons, con autore e licenza indicati sotto ogni risposta.
