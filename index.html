@@ -1,1 +1,52 @@
-<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quizzone</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#b4122b;color:#fff;font:700 28px system-ui">Quizzone, arriva tra poco</body></html>
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quizzone</title>
+<meta name="description" content="Quiz di famiglia: la TV fa le domande, ogni telefono diventa una pulsantiera.">
+<meta property="og:title" content="Quizzone"><meta property="og:description" content="La TV fa le domande, i telefoni rispondono.">
+<link rel="icon" type="image/webp" href="img/icona.webp">
+<link rel="stylesheet" href="tv.css?v=838878ca">
+<script src="js/tv.js?v=838878ca" defer></script>
+</head>
+<body class="rosso">
+<div id="fondo"></div>
+<div id="palco">
+  <section id="avvio">
+    <div id="decori"></div>
+    <h1 id="logo" aria-label="Quizzone"></h1>
+    <p id="motto">La TV fa le domande, i telefoni rispondono</p>
+    <button id="crea" class="oro">Crea la partita</button>
+    <p id="nota">Premi OK sul telecomando oppure clicca</p>
+  </section>
+  <section id="sala" hidden>
+    <div id="carta"><div id="qr"></div><p class="inq">Inquadra con la fotocamera</p><p class="opp">oppure apri <b id="dove"></b></p><div id="codice"></div></div>
+    <h2 id="quanti">Chi gioca?</h2>
+    <div id="giocatori"></div>
+    <div id="opzioni"></div>
+    <p id="consiglio">Chi entra per primo fa il capitano e può avviare la partita dal telefono.</p>
+    <button id="via" class="oro" disabled>Si parte</button>
+  </section>
+  <section id="gioco" hidden>
+    <div id="testata"><span id="cat"></span><span id="num"></span><span id="doppia" hidden>Vale doppio</span><span id="cod"></span></div>
+    <div id="testo"><p></p></div>
+    <div id="annuncio"></div>
+    <div id="figura"></div>
+    <div id="opz"></div>
+    <div id="pista"><i></i><b id="corre" class="disco"></b></div>
+    <div id="risposti"><b></b><span></span></div>
+    <div id="spiega"><p></p><small></small></div>
+  </section>
+  <section id="class" hidden><h2>Classifica</h2><p id="dopo"></p><div id="squadre"></div><div id="righe"></div></section>
+  <section id="podio" hidden><div id="gradini"></div><div id="finale"></div></section>
+  <div id="volano"></div>
+  <div id="pausa" hidden><b>Pausa</b></div>
+</div>
+<div id="angolo"><button id="suono" aria-label="Togli la musica"></button><button id="intero" aria-label="Schermo intero"></button></div>
+<div id="filo" hidden>Collegamento in corso…</div>
+<div id="coriandoli"></div>
+<div id="piccolo" hidden><div><h2>Sei sul telefono?</h2><a class="oro" href="g/">Entra in una partita</a><button id="usatv">Usa questo schermo come TV</button></div></div>
+<noscript>Per giocare serve JavaScript.</noscript>
+</body>
+</html>

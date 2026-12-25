@@ -1,0 +1,20 @@
+{
+  "attesa": {"f": "attesa.mp3", "loop": [0.5, 60.5]},
+  "natale": {"f": "natale.mp3", "loop": [0.5, 74.785714]},
+  "domanda1": {"f": "domanda1.mp3", "loop": [0.5, 32.5]},
+  "domanda2": {"f": "domanda2.mp3", "loop": [0.5, 37.071429]},
+  "domanda3": {"f": "domanda3.mp3", "loop": [0.5, 37.071429]},
+  "classifica": {"f": "classifica.mp3", "loop": [0.5, 15.045465]},
+  "festa": {"f": "festa.mp3", "loop": [0.5, 31.467732]},
+  "ultimi": {"f": "ultimi.mp3"},
+  "gong": {"f": "gong.mp3"},
+  "svela": {"f": "svela.mp3"},
+  "rullo": {"f": "rullo.mp3", "colpo": 3.5},
+  "terzo": {"f": "terzo.mp3"},
+  "secondo": {"f": "secondo.mp3"},
+  "primo": {"f": "primo.mp3"},
+  "via": {"f": "via.mp3"},
+  "conto": {"f": "conto.mp3"},
+  "entra": {"f": "entra.mp3"},
+  "applausi": {"f": "applausi.mp3"}
+}

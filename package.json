@@ -1,0 +1,1 @@
+{"name":"quizzone","version":"1.0.0","private":true,"type":"module","description":"Quiz di famiglia: la TV fa le domande, i telefoni rispondono","scripts":{"costruisci":"node strumenti/costruisci.mjs","prova":"node strumenti/prova.mjs"},"devDependencies":{"aedes":"^2.2.1","esbuild":"^0.28.2","qrcode-generator":"^2.0.4","ws":"^8.23.4"}}
